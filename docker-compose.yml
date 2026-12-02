@@ -8,6 +8,8 @@ services:
       - "80"
     env_file:
       - .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./.env:/var/www/app/.env:ro
       - ./docker-entrypoint.sh:/var/www/app/docker-entrypoint.sh:ro
@@ -34,6 +36,8 @@ services:
     stop_grace_period: 90s
     env_file:
       - .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - vitalis_storage:/var/www/app/storage/app
     networks:
