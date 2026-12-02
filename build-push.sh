@@ -1,0 +1,8 @@
+#!/bin/bash
+set -e
+DOCKER_USER="nfcdjobo"
+TAG="${1:-latest}"
+IMAGE="$DOCKER_USER/vitalis:$TAG"
+
+docker build --platform linux/amd64 -t "$IMAGE" .
+docker push "$IMAGE"

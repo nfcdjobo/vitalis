@@ -1,0 +1,52 @@
+services:
+
+  web:
+    image: ${DOCKER_USER}/vitalis:${TAG:-latest}
+    container_name: vitalis
+    restart: unless-stopped
+    expose:
+      - "80"
+    env_file:
+      - .env
+    volumes:
+      - ./.env:/var/www/app/.env:ro
+      - ./docker-entrypoint.sh:/var/www/app/docker-entrypoint.sh:ro
+      - vitalis_storage:/var/www/app/storage/app
+      - vitalis_logs:/var/log
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=web"
+      - "traefik.http.routers.vitalis.rule=Host(`vitalis.barriservices.com`)"
+      - "traefik.http.routers.vitalis.entrypoints=websecure"
+      - "traefik.http.routers.vitalis.tls.certresolver=letsencrypt"
+      - "traefik.http.services.vitalis.loadbalancer.server.port=80"
+    networks:
+      - traefik_net
+
+  queue:
+    image: ${DOCKER_USER}/vitalis:${TAG:-latest}
+    container_name: vitalis_queue
+    restart: unless-stopped
+    working_dir: /var/www/app
+    user: www-data
+    entrypoint: []
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=90", "--max-time=3600"]
+    stop_grace_period: 90s
+    env_file:
+      - .env
+    volumes:
+      - vitalis_storage:/var/www/app/storage/app
+    networks:
+      - traefik_net
+    depends_on:
+      web:
+        condition: service_started
+
+volumes:
+  vitalis_storage:
+  vitalis_logs:
+
+networks:
+  traefik_net:
+    external: true
+    name: web
